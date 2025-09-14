@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Authentication System</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="nav-brand">
+          <i class="fas fa-shield-alt"></i>
+          <span>AuthSystem</span>
+        </div>
+        <div class="nav-menu" id="navMenu">
+          <button class="nav-btn" id="loginBtn">Login</button>
+          <button class="nav-btn primary" id="registerBtn">Register</button>
+          <div class="user-menu hidden" id="userMenu">
+            <span class="user-name" id="userName">User</span>
+            <button class="nav-btn logout" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Welcome Section -->
+      <section class="hero-section" id="heroSection">
+        <div class="hero-content">
+          <h1>Welcome to AuthSystem</h1>
+          <p>
+            A secure and simple user authentication system built with Node.js,
+            Express, JWT, and MongoDB.
+          </p>
+          <div class="hero-buttons">
+            <button class="btn primary large" id="heroRegisterBtn">
+              <i class="fas fa-user-plus"></i>
+              Get Started
+            </button>
+            <button class="btn secondary large" id="heroLoginBtn">
+              <i class="fas fa-sign-in-alt"></i>
+              Sign In
+            </button>
+          </div>
+          <div class="hero-features">
+            <div class="feature">
+              <i class="fas fa-lock"></i>
+              <span>Secure JWT Authentication</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-database"></i>
+              <span>MongoDB Database</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-shield-alt"></i>
+              <span>Password Encryption</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Section (Hidden initially) -->
+      <section class="dashboard-section hidden" id="dashboardSection">
+        <div class="dashboard-container">
+          <div class="dashboard-header">
+            <h2>Welcome back, <span id="dashboardUserName">User</span>!</h2>
+            <p>Manage your account and explore protected features.</p>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Profile Card -->
+            <div class="dashboard-card">
+              <div class="card-header">
+                <i class="fas fa-user-circle"></i>
+                <h3>Profile Information</h3>
+              </div>
+              <div class="card-content">
+                <div class="profile-info">
+                  <div class="info-item">
+                    <label>Name:</label>
+                    <span id="profileName">-</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Email:</label>
+                    <span id="profileEmail">-</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Role:</label>
+                    <span id="profileRole" class="role-badge">-</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Member Since:</label>
+                    <span id="profileCreated">-</span>
+                  </div>
+                </div>
+                <button class="btn primary" id="editProfileBtn">
+                  <i class="fas fa-edit"></i>
+                  Edit Profile
+                </button>
+              </div>
+            </div>
+
+            <!-- API Testing Card -->
+            <div class="dashboard-card">
+              <div class="card-header">
+                <i class="fas fa-code"></i>
+                <h3>API Testing</h3>
+              </div>
+              <div class="card-content">
+                <p>Test the authentication system endpoints:</p>
+                <div class="api-buttons">
+                  <button class="btn secondary" id="testProtectedBtn">
+                    <i class="fas fa-lock"></i>
+                    Test Protected Route
+                  </button>
+                  <button class="btn secondary" id="testAdminBtn">
+                    <i class="fas fa-crown"></i>
+                    Test Admin Route
+                  </button>
+                  <button class="btn secondary" id="refreshProfileBtn">
+                    <i class="fas fa-refresh"></i>
+                    Refresh Profile
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- System Status Card -->
+            <div class="dashboard-card">
+              <div class="card-header">
+                <i class="fas fa-heartbeat"></i>
+                <h3>System Health</h3>
+              </div>
+              <div class="card-content">
+                <div class="health-status" id="healthStatus">
+                  <div class="status-item">
+                    <span class="status-label">API Server:</span>
+                    <span class="status-value" id="serverStatus"
+                      >Checking...</span
+                    >
+                  </div>
+                  <div class="status-item">
+                    <span class="status-label">Database:</span>
+                    <span class="status-value" id="dbStatus">Checking...</span>
+                  </div>
+                  <div class="status-item">
+                    <span class="status-label">Uptime:</span>
+                    <span class="status-value" id="uptimeStatus"
+                      >Checking...</span
+                    >
+                  </div>
+                </div>
+                <button class="btn secondary" id="checkHealthBtn">
+                  <i class="fas fa-sync-alt"></i>
+                  Check Health
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="modal hidden" id="loginModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Sign In</h3>
+          <button class="close-btn" id="closeLoginModal">&times;</button>
+        </div>
+        <form class="auth-form" id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <div class="input-group">
+              <i class="fas fa-envelope"></i>
+              <input
+                type="email"
+                id="loginEmail"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-group">
+              <i class="fas fa-lock"></i>
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn primary full-width">
+            <i class="fas fa-sign-in-alt"></i>
+            Sign In
+          </button>
+        </form>
+        <div class="modal-footer">
+          <p>
+            Don't have an account?
+            <a href="#" id="switchToRegister">Sign up here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal hidden" id="registerModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Create Account</h3>
+          <button class="close-btn" id="closeRegisterModal">&times;</button>
+        </div>
+        <form class="auth-form" id="registerForm">
+          <div class="form-group">
+            <label for="registerName">Full Name</label>
+            <div class="input-group">
+              <i class="fas fa-user"></i>
+              <input
+                type="text"
+                id="registerName"
+                placeholder="Enter your full name"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="registerEmail">Email Address</label>
+            <div class="input-group">
+              <i class="fas fa-envelope"></i>
+              <input
+                type="email"
+                id="registerEmail"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="registerPassword">Password</label>
+            <div class="input-group">
+              <i class="fas fa-lock"></i>
+              <input
+                type="password"
+                id="registerPassword"
+                placeholder="Enter your password (min 6 characters)"
+                required
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn primary full-width">
+            <i class="fas fa-user-plus"></i>
+            Create Account
+          </button>
+        </form>
+        <div class="modal-footer">
+          <p>
+            Already have an account?
+            <a href="#" id="switchToLogin">Sign in here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal hidden" id="editProfileModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Profile</h3>
+          <button class="close-btn" id="closeEditModal">&times;</button>
+        </div>
+        <form class="auth-form" id="editProfileForm">
+          <div class="form-group">
+            <label for="editName">Full Name</label>
+            <div class="input-group">
+              <i class="fas fa-user"></i>
+              <input
+                type="text"
+                id="editName"
+                placeholder="Enter your full name"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editEmail">Email Address</label>
+            <div class="input-group">
+              <i class="fas fa-envelope"></i>
+              <input
+                type="email"
+                id="editEmail"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn primary full-width">
+            <i class="fas fa-save"></i>
+            Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner hidden" id="loadingSpinner">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+  </body>
+</html>
